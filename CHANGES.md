@@ -1,5 +1,15 @@
 # Changes: lead pipeline upgrade (leads-agent)
 
+## 2026-11-30: website signals and optional PageSpeed
+- `leadagent/site_signals.py`: from the home page already fetched (no extra requests): online booking, live chat, WhatsApp
+  link or widget, contact form, phone visible. True / False / None (unknown), with short evidence ("calendly.com").
+- Sent to the CRM as `site_has_booking|chat|whatsapp|form|phone_visible` (yes / no / blank), `site_signal_evidence`,
+  `site_pagespeed`, and only for the business's OWN website: a site Google supplied is never graded into stored data.
+- `leadagent/pagespeed.py`: mobile PageSpeed score for the best WEAK own sites, at most 15 a run (`pagespeed:` in the
+  configs). Needs the GitHub secret `PAGESPEED_API_KEY` (its own free key, not the Places key); skipped without it.
+- Also recorded here (merged 2026-11-26 in #9, missing from this file): India `drop_other_trades`, `lead_mix.max_per_search`,
+  email-domain duplicate merge, Indian free-mail list, plain-word broken-site reasons.
+
 ## 2026-11-26: fixes from the first India run
 - Overture leads are relabelled when the name plainly says another chosen type (a family dental clinic found
   under dermatology becomes a dental lead). They are still never dropped.

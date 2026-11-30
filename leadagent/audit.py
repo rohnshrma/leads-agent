@@ -28,7 +28,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import safeurl
+from . import safeurl, site_signals
 
 BLOCKED_STATUSES = (401, 403, 406, 429, 503)
 
@@ -197,6 +197,8 @@ def audit_site(url: str, cfg: dict) -> dict:
 
     html = r.text or ""
     res["page_kb"] = round(len(r.content) / 1024.0, 1)
+    # What the page offers a visitor (booking, chat, WhatsApp, form, phone). Unknown stays None.
+    res["signals"], res["signal_evidence"] = site_signals.detect(html)
 
     m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
     res["title"] = re.sub(r"\s+", " ", m.group(1)).strip()[:160] if m else ""

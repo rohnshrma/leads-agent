@@ -69,6 +69,7 @@ jobs:
       CRM_INGEST_TOKEN: ${{ secrets.CRM_INGEST_TOKEN }}
       CRM_RUN_ID: ${{ inputs.crm_run_id }}
       GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+      PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
       # The 10:00 UTC schedule is "ca"; a run started by hand says which market it wants (default Canada).
       MARKET: ${{ inputs.market || (github.event.schedule == '30 2 * * *' && 'us') || 'ca' }}
       EVENT_NAME: ${{ github.event_name }}

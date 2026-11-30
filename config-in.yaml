@@ -317,6 +317,13 @@ lead_mix:
   max_broken_share: 0.5   # at most half the bad-website leads may be broken sites; the rest are weak sites
                           # (if there are not enough weak sites, broken ones fill the gap)
 
+# ---- PAGESPEED (optional) ----------------------------------
+# Mobile PageSpeed score for the best WEAK sites, from Google's free PageSpeed Insights API. Needs the GitHub secret
+# PAGESPEED_API_KEY (its own key, not the Places key). Without it this is skipped.
+pagespeed:
+  enabled: true
+  max_per_run: 15
+
 # ---- OUTREACH ----------------------------------------------
 outreach:
   your_name: "Rohan"

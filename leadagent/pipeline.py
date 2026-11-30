@@ -21,7 +21,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from . import audit, categorize, dedupe, enrich, google_verify, quality
+from . import audit, categorize, dedupe, enrich, google_verify, pagespeed, quality, site_signals
 from .budget import Budget
 from .sources import Business, DeadlineReached
 
@@ -87,6 +87,11 @@ def to_row(b: Business, cfg: dict) -> dict:
     row["fetched_at"] = b.fetched_at or now_iso()
     row["phone_status"] = b.phone_status or ("found" if b.phone else "missing")
     row["email"] = ""                      # addresses are never collected automatically (CASL)
+    # Site signals only for the business's OWN stored website. A site Google supplied is never graded into stored data.
+    a = b.audit or {}
+    own = bool(b.website) and not getattr(b, "google_site_used", False)
+    row.update(site_signals.as_columns(a.get("signals") if own else None, a.get("signal_evidence") if own else None,
+                                       a.get("pagespeed") if own else None))
     if b.source == "google":
         slim = {k: row.get(k, "") for k in GOOGLE_ROW_FIELDS}
         slim["source"] = "google"
@@ -278,6 +283,8 @@ def run(cfg: dict, pairs: list, *, sources: dict, budget: Budget, ledger=None, i
         per = summary["sources"]["google"]
         per["calls"] += verifier.calls_this_run
 
+    # Optional mobile PageSpeed for the best WEAK sites (own key, own budget; skipped without PAGESPEED_API_KEY).
+    summary["pagespeed"] = pagespeed.score_weak_sites(fresh, cfg)
     ranked = sorted(fresh, key=lambda b: -b.opportunity_score)
     reported, taken, per_search = [], Counter(), Counter()
     share = float((cfg.get("lead_mix") or {}).get("max_broken_share", 1.0))
