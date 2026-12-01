@@ -2,8 +2,8 @@
 #
 # Two ways it starts - and ONLY these two (no pull_request, no issue_comment, nothing an outsider can fire):
 #   - By hand: the CRM's "Fetch new leads" button (or "Run workflow" on GitHub). Always runs.
-#   - By the clock (the two crons below): runs ONLY if the CRM says automatic fetching is on
-#     and that market's country is enabled. Both are off by default, so by default the clock
+#   - By the clock (the three crons below): runs ONLY if the CRM says automatic fetching is on
+#     and that market's country is enabled (India: the CRM's own "Auto-fetch India" switch). Both are off by default, so by default the clock
 #     starts this workflow, sees "off" in the gate step and stops after a few seconds.
 #
 # THIS REPOSITORY IS PUBLIC. Anyone can read the code, the workflow runs and their logs. So:
@@ -21,6 +21,7 @@ on:
   schedule:
     - cron: "30 2 * * *"      # 02:30 UTC = 08:00 IST  -> US leads (only if switched on in the CRM)
     - cron: "0 10 * * *"      # 10:00 UTC = 6:00 am Toronto -> Canadian leads (only if switched on)
+    - cron: "0 3 * * *"       # 03:00 UTC = 08:30 IST  -> Indian leads (only if "Auto-fetch India" is on)
   workflow_dispatch:           # lets you trigger a run by hand (or from the CRM button)
     inputs:
       crm_run_id:
@@ -57,7 +58,7 @@ permissions:
 
 # One run per market at a time: a second click or a stuck run cannot pile up and use up runner time.
 concurrency:
-  group: lead-run-${{ inputs.market || (github.event.schedule == '30 2 * * *' && 'us') || 'ca' }}
+  group: lead-run-${{ inputs.market || (github.event.schedule == '30 2 * * *' && 'us') || (github.event.schedule == '0 3 * * *' && 'in') || 'ca' }}
   cancel-in-progress: false
 
 jobs:
@@ -69,8 +70,8 @@ jobs:
       CRM_INGEST_TOKEN: ${{ secrets.CRM_INGEST_TOKEN }}
       CRM_RUN_ID: ${{ inputs.crm_run_id }}
       GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
-      # The 10:00 UTC schedule is "ca"; a run started by hand says which market it wants (default Canada).
-      MARKET: ${{ inputs.market || (github.event.schedule == '30 2 * * *' && 'us') || 'ca' }}
+      # 02:30 UTC is "us", 03:00 UTC is "in", 10:00 UTC is "ca"; a run started by hand says which market it wants (default Canada).
+      MARKET: ${{ inputs.market || (github.event.schedule == '30 2 * * *' && 'us') || (github.event.schedule == '0 3 * * *' && 'in') || 'ca' }}
       EVENT_NAME: ${{ github.event_name }}
       # User-typed values are passed as environment variables and quoted in the shell, never pasted
       # into the command line, so a hostile area name cannot run commands.
