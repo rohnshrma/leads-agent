@@ -1,5 +1,13 @@
 # Changes: lead pipeline upgrade (leads-agent)
 
+## 2026-12-01: India auto-fetch at 08:30 IST
+- New clock `0 3 * * *` (03:00 UTC = 08:30 IST) runs market `in` (config-in.yaml).
+- `scripts/check_auto_fetch.py`: a clock-started India run goes ahead only if the CRM's own "Auto-fetch India" switch
+  (`autoFetchIndia`) is true AND India is enabled; the general auto-fetch switch does not apply to India. Fails closed.
+  An older CRM without the switch means off. Tests in `tests/test_fetch_options.py`.
+- Note: clock-started runs have no CRM run id, so the CRM grants them no Google calls (Overture / OpenStreetMap only),
+  which keeps them inside the Google caps by construction.
+
 ## 2026-11-26: fixes from the first India run
 - Overture leads are relabelled when the name plainly says another chosen type (a family dental clinic found
   under dermatology becomes a dental lead). They are still never dropped.

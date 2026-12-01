@@ -27,6 +27,15 @@ def decide(event_name: str, market: str, config: dict | None) -> tuple[bool, str
         return True, "started by hand"
     if not isinstance(config, dict):
         return False, "could not read the CRM settings"
+    if (market or "").lower() == "in":
+        # India (the owner's own market) has its own 08:30 IST clock and its own switch in the CRM's Admin
+        # ("Auto-fetch India"), independent of the general auto-fetch switch. India must also be enabled.
+        if config.get("autoFetchIndia") is not True:
+            return False, "the India auto-fetch is switched off in the CRM"
+        enabled = config.get("enabledCountries")
+        if not isinstance(enabled, dict) or enabled.get("IN") is not True:
+            return False, "IN leads are switched off in the CRM"
+        return True, "the India auto-fetch is on"
     if config.get("autoFetch") is not True:
         return False, "automatic fetching is switched off in the CRM"
     country = COUNTRY_OF_MARKET.get((market or "").lower())

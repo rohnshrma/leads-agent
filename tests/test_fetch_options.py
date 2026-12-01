@@ -178,6 +178,17 @@ class GateTests(unittest.TestCase):
         self.assertFalse(d("schedule", "ca", None)[0])                          # CRM unreachable: fail closed
         self.assertFalse(d("schedule", "xx", self.on)[0])
 
+    def test_india_has_its_own_switch(self):
+        d = check_auto_fetch.decide
+        india_on = {"autoFetch": False, "autoFetchIndia": True, "enabledCountries": {"IN": True}}
+        self.assertTrue(d("schedule", "in", india_on)[0])                       # general switch off does not matter
+        self.assertFalse(d("schedule", "in", {**india_on, "autoFetchIndia": False})[0])
+        self.assertFalse(d("schedule", "in", {**india_on, "enabledCountries": {"IN": False}})[0])
+        self.assertFalse(d("schedule", "in", {"autoFetch": True, "enabledCountries": {"IN": True}})[0])  # old CRM: no switch -> off
+        self.assertFalse(d("schedule", "in", {**india_on, "autoFetchIndia": "true"})[0])
+        self.assertFalse(d("schedule", "ca", {**india_on, "enabledCountries": {"IN": True, "CA": True}})[0])  # not Canada's switch
+        self.assertFalse(d("schedule", "in", None)[0])
+
     def test_only_a_real_true_counts(self):
         d = check_auto_fetch.decide
         for truthy in ("true", 1, "yes", [1], {"a": 1}):
